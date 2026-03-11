@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Гайд: Внутренний ребенок</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #F7F5F0;
+            --primary-color: #5B1824;
+            --accent-color: #C5A059;
+            --text-color: #2B2B2B;
+        }
+
+        /* Заставляем браузер правильно считать размеры (включая рамки) */
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', sans-serif;
+            background-color: #D3D3D3; /* Темно-серый фон для контраста с листами в вебе */
+            color: var(--text-color);
+            line-height: 1.5;
+            font-size: 14px; /* Оптимальный размер для А4 */
+        }
+
+        h1, h2, h3 {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-top: 0;
+        }
+
+        /* =========================================
+           ИДЕАЛЬНЫЙ ЛИСТ А4 (КЛЮЧЕВОЙ БЛОК)
+           ========================================= */
+        .a4-page {
+            width: 210mm;
+            height: 297mm; /* ЖЕСТКАЯ фиксация высоты */
+            margin: 30px auto;
+            padding: 25mm 20mm; /* Внутренние поля страницы */
+            background-color: var(--bg-color);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden; /* Обрубает всё, что попытается вылезти за края */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Обложка */
+        .cover-border {
+            border: 3px solid var(--accent-color);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .cover-border h1 {
+            font-size: 4rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--accent-color);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        /* Страница автора */
+        .author-content {
+            border-left: 3px solid var(--accent-color);
+            padding-left: 20px;
+            margin-top: 30px;
+            font-size: 1.1rem;
+        }
+
+        .author-signature {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2rem;
+            color: var(--primary-color);
+            font-style: italic;
+            text-align: right;
+            margin-top: auto; /* Прибивает подпись к низу листа */
+        }
+
+        /* Оглавление */
+        .toc ul { list-style: none; padding: 0; margin-top: 30px; }
+        .toc li { margin-bottom: 20px; font-size: 1.2rem; border-bottom: 1px solid rgba(197, 160, 89, 0.3); padding-bottom: 10px; }
+        .toc a { color: var(--primary-color); text-decoration: none; }
+
+        /* Контент блоков */
+        .block-header { text-align: center; margin-bottom: 30px; margin-top: 10px; }
+        .block-header h2 { font-size: 2.3rem; margin-bottom: 5px; }
+        .block-header .sub { color: var(--accent-color); text-transform: uppercase; letter-spacing: 2px; font-size: 1rem;}
+        
+        .block-goal {
+            background-color: rgba(197, 160, 89, 0.1);
+            padding: 15px 25px;
+            border-left: 4px solid var(--primary-color);
+            font-style: italic;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .task { margin-bottom: 30px; }
+        .task h3 { font-size: 1.5rem; border-bottom: 1px solid var(--accent-color); padding-bottom: 5px; display: inline-block; margin-bottom: 15px; }
+        .task-label { font-weight: 500; color: var(--primary-color); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+        .task p, .task ul { margin-top: 0; margin-bottom: 10px; }
+        .task ul { padding-left: 20px; }
+
+        .print-btn {
+            position: fixed; bottom: 30px; right: 30px; background-color: var(--primary-color); color: white; border: none; padding: 15px 30px; font-family: 'Montserrat', sans-serif; font-size: 1rem; cursor: pointer; border-radius: 50px; box-shadow: 0 4px 15px rgba(91, 24, 36, 0.3); z-index: 1000;
+        }
+
+        /* =========================================
+           ПРАВИЛА ДЛЯ ПЕЧАТИ (ПДФ)
+           ========================================= */
+        @media print {
+            @page {
+                size: A4;
+                margin: 0 !important; /* Отключаем любые поля принтера */
+            }
+
+            body, html {
+                margin: 0 !important;
+                padding: 0 !important;
+                background-color: var(--bg-color) !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .a4-page {
+                margin: 0 !important;
+                box-shadow: none !important;
+                page-break-after: always !important; /* Каждый квадрат 210х297 на новом листе */
+                break-after: page !important;
+            }
+
+            .print-btn { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="print-btn" onclick="window.print()">Сохранить как PDF</button>
+
+    <div class="a4-page">
+        <div class="cover-border">
+            <div class="subtitle">Глубокая практическая проработка</div>
+            <h1>Внутренний<br>ребенок</h1>
+            <p style="font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--primary-color); margin-top: 20px;">Интерактивный гайд</p>
+        </div>
+    </div>
+
+    <div class="a4-page">
+        <h2 style="font-size: 2.5rem; margin-bottom: 0;">От автора</h2>
+        <div class="author-content">
+            <p>Привет, меня зовут Аня.</p>
+            <p>Диплом психолога помогает четко видеть: глубокая внутренняя работа часто подменяется поверхностными советами. Этот гайд создавался как инструмент для честного диалога — без мистики и «воды», только твердая методология и фокус на терапевтический результат.</p>
+            <p>Путь к изменениям требует вовлеченности, но он того стоит. Рекомендуется выполнять задания вдумчиво, оставляя пространство для рефлексии.</p>
+            <p>Буду рада видеть ваши инсайты и шаги к изменениям в моем канале: <a href="https://t.me/pbanyainin" target="_blank" style="color: var(--primary-color);">@pbanyainin</a>.</p>
+        </div>
+        <div class="author-signature">С теплом, Аня</div>
+    </div>
+
+    <div class="a4-page toc">
+        <h2 style="font-size: 2.5rem; margin-bottom: 0;">Оглавление</h2>
+        <ul>
+            <li><a href="#block-1">Блок 1. Распознавание: Аудит эмоциональных флешбеков</a></li>
+            <li><a href="#block-2">Блок 2. Деконструкция: Распаковка дефицитов</a></li>
+            <li><a href="#block-3">Блок 3. Трансформация: Фигура «Достаточно хорошего родителя»</a></li>
+            <li><a href="#block-4">Блок 4. Катарсис: Легализация «теневых» чувств</a></li>
+            <li><a href="#block-5">Блок 5. Интеграция: Право на жизнь и спонтанность</a></li>
+        </ul>
+    </div>
+
+    <div class="a4-page" id="block-1">
+        <div class="block-header">
+            <h2>Блок 1. Распознавание</h2>
+            <div class="sub">Аудит эмоциональных флешбеков</div>
+        </div>
+        <div class="block-goal">
+            <strong>Цель:</strong> Научиться отличать реакции взрослого от реакций травмированного Внутреннего ребенка. Вывести автоматические сценарии на уровень осознанности.
+        </div>
+        
+        <div class="task">
+            <h3>Задание 1: «Дневник непропорциональных реакций»</h3>
+            <p><span class="task-label">Суть:</span> Найти три недавние ситуации, где эмоциональная реакция по шкале от 1 до 10 была на «8-10», хотя объективно ситуация тянула на «2-3».</p>
+            <p><span class="task-label">Вопросы для проработки:</span></p>
+            <ul>
+                <li>Сколько лет мне было в момент этой реакции?</li>
+                <li>Кто из значимых взрослых заставлял меня чувствовать себя так же?</li>
+                <li>Какая моя базовая потребность сейчас оказалась под угрозой?</li>
+            </ul>
+        </div>
+
+        <div class="task">
+            <h3>Задание 2: «Карта телесных сжатий»</h3>
+            <p><span class="task-label">Суть:</span> Соединить когнитивный уровень с соматическим.</p>
+            <p><span class="task-label">Вопросы для проработки:</span> Вспомните состояние сильного стыда, вины или страха отвержения. Где именно в теле живет это чувство? Какую позу хочется принять? Задача — осознанно принять эту позу на 2 минуты, усилить ее до предела, а затем медленно развернуться, занимая максимум пространства.</p>
+        </div>
+    </div>
+
+    <div class="a4-page" id="block-2">
+        <div class="block-header">
+            <h2>Блок 2. Деконструкция</h2>
+            <div class="sub">Распаковка дефицитов</div>
+        </div>
+        <div class="block-goal">
+            <strong>Цель:</strong> Честно посмотреть на то, чего не хватило в детстве, и перестать ждать, что кто-то компенсирует это сейчас.
+        </div>
+        
+        <div class="task">
+            <h3>Задание 3: «Инвентаризация интроектов»</h3>
+            <p><span class="task-label">Суть:</span> Выписать 5-7 жестких правил о том, каким нужно быть, чтобы тебя любили («не высовывайся», «будь удобным», «мальчики/девочки так не делают»).</p>
+            <p><span class="task-label">Вопросы для проработки:</span></p>
+            <ul>
+                <li>Чьим голосом звучит каждое из этих правил?</li>
+                <li>Как это правило защищало меня в детстве?</li>
+                <li>Какую цену я плачу за то, что следую ему во взрослой жизни?</li>
+            </ul>
+        </div>
+
+        <div class="task">
+            <h3>Задание 4: «Счет, который некому оплатить»</h3>
+            <p><span class="task-label">Суть:</span> Практика микро-горевания.</p>
+            <p><span class="task-label">Вопросы для проработки:</span> Написать письмо родителям (не для отправки): «Мне не хватило...», «Я до сих пор злюсь, что вы...». В конце необходимо признать горький факт: этого уже никогда не будет в прошлом. Задача — оплакать эту потерю, чтобы перестать проецировать эти ожидания.</p>
+        </div>
+    </div>
+
+    <div class="a4-page" id="block-3">
+        <div class="block-header">
+            <h2>Блок 3. Трансформация</h2>
+            <div class="sub">Фигура «Достаточно хорошего родителя»</div>
+        </div>
+        <div class="block-goal">
+            <strong>Цель:</strong> Сформировать внутри себя принимающую фигуру, которая заменит Внутреннего Критика.
+        </div>
+        
+        <div class="task">
+            <h3>Задание 5: «Деконструкция Критика»</h3>
+            <p><span class="task-label">Суть:</span> Разделить себя и нападающий голос.</p>
+            <p><span class="task-label">Вопросы для проработки:</span> В моменты ошибок, как именно вы себя называете? Выпишите эти фразы. А теперь перепишите их так, как будто вы обращаетесь к 5-летнему ребенку, который ошибся, но которого вы безумно любите.</p>
+        </div>
+
+        <div class="task">
+            <h3>Задание 6: «Манифест Репарентинга»</h3>
+            <p><span class="task-label">Суть:</span> Создание практического контракта с самим собой.</p>
+            <p><span class="task-label">Вопросы для проработки:</span> Составьте список из 5 конкретных, ежедневных действий, через которые ваш Внутренний Родитель будет заботиться о Внутреннем Ребенке. Это должны быть не абстракции, а глаголы: вовремя укладывать спать, защищать личные границы при критике извне.</p>
+        </div>
+    </div>
+
+    <div class="a4-page" id="block-4">
+        <div class="block-header">
+            <h2>Блок 4. Катарсис</h2>
+            <div class="sub">Легализация «теневых» чувств</div>
+        </div>
+        <div class="block-goal">
+            <strong>Цель:</strong> Дать право на существование подавленной агрессии и боли, которые блокируют жизненную энергию.
+        </div>
+        
+        <div class="task">
+            <h3>Задание 7: «Капсула времени: экологичный гнев»</h3>
+            <p><span class="task-label">Суть:</span> Работа с подавленной злостью на несправедливость в детстве.</p>
+            <p><span class="task-label">Вопросы для проработки:</span> Напишите «Яростное письмо» от лица себя-ребенка всем тем, кто обижал или обесценивал. Писать нужно левой рукой (или не доминантной), чтобы дать прямой доступ к эмоциям правого полушария. Разрешите себе любые выражения. Письмо после этого нужно уничтожить.</p>
+        </div>
+
+        <div class="task">
+            <h3>Задание 8: «Валидация реальности»</h3>
+            <p><span class="task-label">Суть:</span> Восстановление доверия к собственным чувствам.</p>
+            <p><span class="task-label">Вопросы для проработки:</span> Вспомните ситуацию из детства, где вам говорили: «Ты придумываешь», «Сама виновата». Напишите опровержение от лица адвоката: «Это действительно было несправедливо. Твоя боль реальна. Ты имела право злиться/плакать».</p>
+        </div>
+    </div>
+
+    <div class="a4-page" id="block-5">
+        <div class="block-header">
+            <h2>Блок 5. Интеграция</h2>
+            <div class="sub">Право на жизнь и спонтанность</div>
+        </div>
+        <div class="block-goal">
+            <strong>Цель:</strong> Освободить Свободного Ребенка — источник творчества, энергии, интуиции и искренних желаний.
+        </div>
+        
+        <div class="task">
+            <h3>Задание 9: «От 'Надо' к 'Хочу'»</h3>
+            <p><span class="task-label">Суть:</span> Восстановление контакта с истинными желаниями.</p>
+            <p><span class="task-label">Вопросы для проработки:</span> Составьте список из 10 вещей, которые вы делаете из чувства долга. Затем список из 10 абсурдных, бесполезных, но радостных вещей, которые вы запрещали себе. Задача — реализовать минимум 2 пункта из второго списка в ближайшие 48 часов.</p>
+        </div>
+
+        <div class="task">
+            <h3>Задание 10: «Диалог интеграции»</h3>
+            <p><span class="task-label">Суть:</span> Финальная сборка целостности.</p>
+            <p><span class="task-label">Вопросы для проработки:</span> Медитативное письмо. Задайте Внутреннему ребенку три вопроса: «Чего ты боишься?», «О чем ты мечтаешь?», «Что я могу сделать прямо сегодня, чтобы ты почувствовал себя в безопасности?». Запишите первые ответы.</p>
+        </div>
+    </div>
+
+</body>
+</html>
